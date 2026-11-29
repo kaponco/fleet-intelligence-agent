@@ -26,6 +26,7 @@ Common values (defaults from `values.yaml`):
 | `daemonset.annotations` | `{}` | DaemonSet annotations. |
 | `hostPID` | `true` | Use host PID namespace. |
 | `runtimeClassName` | `nvidia` | RuntimeClass for NVIDIA runtime. |
+| `podSecurityContext` | `{}` | Optional DaemonSet pod security context. |
 | `securityContext.privileged` | `true` | Run privileged. |
 | `securityContext.runAsUser` | `0` | Run as root. |
 | `securityContext.runAsGroup` | `0` | Run as root group. |
@@ -68,7 +69,8 @@ Common values (defaults from `values.yaml`):
 | `enroll.tokenValue` | `""` | Inline token value (optional). |
 | `enroll.nodeGroup` | `(not set)` | Optional `--node-group` enroll flag. Omit key to omit flag, set `""` to clear stored value. |
 | `enroll.computeZone` | `(not set)` | Optional `--compute-zone` enroll flag. Omit key to omit flag, set `""` to clear stored value. |
-| `enroll.securityContext.runAsUser` | `0` | Run enrollment init as root. |
+| `enroll.securityContext` | (inherits) | Full container security context override for enrollment. |
+| `enroll.unenrollSecurityContext` | (inherits) | Full container security context override for unenrollment. |
 | `ports.http` | `15133` | HTTP port. |
 | `resources.requests.cpu` | `100m` | CPU request. |
 | `resources.requests.memory` | `256Mi` | Memory request. |
@@ -142,6 +144,33 @@ Set `enroll.force=true` to append `--force` to `fleetint enroll`.
 Set `enroll.nodeGroup` / `enroll.computeZone` to pass optional enrollment metadata via the init container command.
 
 See `docs/install-helm.md` for the enrollment flow and secret creation steps.
+
+### DaemonSet security context overrides
+
+The top-level `securityContext` applies to the agent and, by default, to the
+enrollment and unenrollment init containers. Set it to `null` to omit it
+for the agent and any inheriting init container.
+
+Omit `enroll.securityContext` or `enroll.unenrollSecurityContext` to inherit
+the top-level context. A nonempty map replaces it in full. Set either override
+to `null` or `{}` to omit the context for that init container. The existing
+`enroll.unenroll` boolean still controls whether the unenrollment init
+container runs.
+
+For example, this override removes the fixed UID and GID from the enrollment
+init container while retaining the default context for the agent.
+
+```yaml
+enroll:
+  securityContext:
+    runAsNonRoot: true
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: [ALL]
+```
+
+Validate the permissions needed for GPU and host access, including access to
+existing enrollment state, before deploying a custom context.
 
 ## Notes
 
