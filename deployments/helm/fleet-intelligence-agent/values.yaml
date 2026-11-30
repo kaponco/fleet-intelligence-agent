@@ -147,6 +147,10 @@ serviceAccount:
   # e.g. eks.amazonaws.com/role-arn for workload identity.
   annotations: {}
 
+openshift:
+  # Allow the agent service account to use the privileged SCC on OpenShift.
+  grantPrivilegedSCC: false
+
 # OTel gateway collector deployed alongside the agents in the same cluster.
 # When enabled:
 #   - A Deployment + Service for the fleetint-otelcol collector is created.

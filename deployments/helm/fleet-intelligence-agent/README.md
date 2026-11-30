@@ -183,3 +183,12 @@ existing enrollment state, before deploying a custom context.
   `nvidia.com/gpu.deploy.dcgm=true` (`ClusterPolicy`) or
   `nvidia.com/gpu.deploy.dcgm-dra=true` (`GPUCluster`). Set `affinity` to
   customize this rule, or set `nodeSelector` to use a custom selector instead.
+
+## OpenShift privileged SCC
+
+Set `--set openshift.grantPrivilegedSCC=true` during installation or upgrade to
+grant the agent service account access to OpenShift's `privileged` SCC. The
+chart creates a RoleBinding in the release namespace. The Helm installer needs
+permission to bind `system:openshift:scc:privileged`. The setting defaults to
+`false`. If you supply an existing service account, use a dedicated account
+and set `serviceAccount.name`.
